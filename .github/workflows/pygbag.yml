@@ -1,0 +1,32 @@
+name: pygbag_build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pygbag:
+    name: Build game cho web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build bằng pygbag
+        run: |
+          python -m pip install pygbag
+          python -m pygbag --build "$GITHUB_WORKSPACE/main.py"
+          touch build/web/.nojekyll
+
+      - name: Đăng lên nhánh gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: build/web
